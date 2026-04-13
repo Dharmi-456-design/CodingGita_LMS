@@ -11,10 +11,16 @@ import EventsCard from "../components/EventsCard";
 import SmallCard from "../components/SmallCard";
 
 export default function StudentDashboard() {
-  const data = localStorage.getItem("user");
-  const user = data ? JSON.parse(data) : null;
+  let user = null;
+  try {
+    const data = localStorage.getItem("user");
+    user = data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error("Error parsing user data:", error);
+    user = null;
+  }
 
-  if (!user) return <div>No user</div>;
+  if (!user) return <div className="min-h-screen bg-neutral-950 text-white flex items-center justify-center font-bold">Please login to access the dashboard.</div>;
 
   return (
     <div className="min-h-screen pt-20 bg-neutral-950 text-white">
@@ -23,9 +29,9 @@ export default function StudentDashboard() {
       <div className="mx-auto pb-10 max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
         {/* TOP CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <TopCard title="University" value={user.university} />
-          <TopCard title="UID" value={user.uid} />
-          <TopCard title="Subjects" value={user.subjects.length} />
+          <TopCard title="University" value={user.university || "SUXCG 714"} />
+          <TopCard title="UID" value={user.uid || "108691"} />
+          <TopCard title="Subjects" value={user.subjects?.length || 0} />
         </div>
 
         {/* ATTENDANCE */}
@@ -34,27 +40,22 @@ export default function StudentDashboard() {
         {/* PROFILE + SUBJECTS */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <ProfileCard user={user} />
-          <SubjectsCard subjects={user.subjects} />
+          <SubjectsCard subjects={user.subjects || []} />
         </div>
 
         {/* MENTORS */}
-        <MentorsCard mentors={user.mentors} />
+        <MentorsCard mentors={user.mentors || []} />
 
         {/* ASSIGNMENTS */}
-        <AssignmentsCard
-          assignments={user.assignments}
-          pending={user.pendingAssignments}
-        />
+        <AssignmentsCard assignments={user.assignments} />
 
         {/* EVENTS */}
-        <EventsCard events={user.events} />
+        <EventsCard events={user.events || []} />
 
         {/* BOTTOM CARDS */}
-        <div className="grid grid-cols-1  sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <SmallCard title="Need help?" text="Contact your mentor" />
-
           <SmallCard title="Timetable" text="Check classes (coming soon)" />
-
           <SmallCard title="Chat" text="View Chat Groups" link />
         </div>
       </div>
